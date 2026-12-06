@@ -105,7 +105,8 @@ resultats_cls = []
 predictions = pd.DataFrame({
     "Date": test["date_cible"],
     "rendement_reel": y_test_reg,
-    "direction_reelle": y_test_cls
+    "direction_reelle": y_test_cls,
+    "prediction_Ridge": pred_ridge
 })
 
 classe_majoritaire = int(y_train_cls.mode().iloc[0])
@@ -119,6 +120,7 @@ for nom, modele in modeles.items():
     pred = modele.predict(X_test)
 
     predictions[f"prediction_{nom}"] = pred
+    predictions[f"probabilite_hausse_{nom}"] = modele.predict_proba(X_test)[:, 1]
 
     resultats_cls.append({
         "modele": nom,

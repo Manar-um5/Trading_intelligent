@@ -1,0 +1,23 @@
+{
+    "modele": "Prophet",
+    "historique": 2024,
+    "configuration": "F7_Moyennes",
+    "features": [
+        "moyenne_5j",
+        "moyenne_20j"
+    ],
+    "selection_metric": "RMSE",
+    "validation_rmse": 2.1519,
+    "train_validation_size": 646,
+    "test_size": 64,
+    "train_start": "2024-01-03",
+    "train_end": "2026-07-31",
+    "test_start": "2026-08-03",
+    "test_end": "2026-10-30",
+    "growth": "flat",
+    "weekly_seasonality": true,
+    "yearly_seasonality": false,
+    "daily_seasonality": false,
+    "regressor_prior_scale": 0.1,
+    "seed": 42
+}

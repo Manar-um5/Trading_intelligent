@@ -1,0 +1,27 @@
+{
+    "eem": [
+        "rendement_EEM",
+        "EEM_lag_1",
+        "EEM_lag_2",
+        "EEM_lag_3",
+        "EEM_lag_5"
+    ],
+    "spy": [
+        "rendement_SPY",
+        "SPY_lag_1",
+        "SPY_lag_2",
+        "SPY_lag_3",
+        "SPY_lag_5"
+    ],
+    "volatilite": [
+        "volatilite_5j",
+        "volatilite_20j"
+    ],
+    "moyennes": [
+        "moyenne_5j",
+        "moyenne_20j"
+    ],
+    "correlation": [
+        "correlation_EEM_SPY_20j"
+    ]
+}

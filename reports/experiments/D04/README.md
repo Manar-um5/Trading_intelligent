@@ -1,82 +1,86 @@
-# D04 - Volatilite et gestion des risques
+# D04 - Prevision de volatilite et gestion des risques
 
-## Objectif
+## 1. Objectif
 
 Comparer les modeles econometriques et Deep Learning
-pour la prevision de la volatilite journaliere de EEM.
+pour la prevision de volatilite de l'ETF EEM.
 
-## Methodologie
+## 2. Modeles et experiences
 
-Trois historiques ont ete compares : 2018, 2022 et 2024.
-
-- Train : jusqu'au 30 avril 2026
-- Validation : mai a juillet 2026 (63 observations)
-- Test : aout a octobre 2026 (64 observations)
-
-Les cinq modeles etudies sont :
-
-- ARCH
-- GARCH
-- GJR-GARCH
+- ARCH(1)
+- GARCH(1,1)
+- GJR-GARCH(1,1,1)
 - LSTM
 - GRU
 
-Au total, 15 experiences ont ete realisees.
+Trois historiques : 2018, 2022 et 2024.
+Nombre total de configurations : 15.
 
-La metrique principale est QLIKE.
-Les metriques secondaires sont MSE, RMSE et MAE.
+## 3. Methodologie
 
-Les previsions sont realisees a un jour,
-sans utilisation des rendements futurs.
+- Separation temporelle Train / Validation / Test.
+- Normalisation ajustee uniquement sur les donnees
+  d'entrainement.
+- Prevision glissante a un jour.
+- Lookback de 20 seances pour LSTM et GRU.
+- Selection des configurations selon QLIKE.
+- Reentrainement final sur Train + Validation.
 
-## Resultats de validation
+## 4. Resultats sur la validation
 
-GRU 2018 : QLIKE = 2.773351
-GARCH 2022 : QLIKE = 2.813678
+| Modele | Historique | QLIKE |
+|---|---|---:|
+| GRU | 2018 | 2.773351 |
+| GARCH | 2022 | 2.813678 |
+| GJR-GARCH | 2022 | 2.955517 |
+| LSTM | 2018 | 3.004956 |
+| ARCH | 2018 | 3.638681 |
 
-GRU 2018 est selectionne comme candidat principal.
-GARCH 2022 est conserve comme reference econometrique.
+## 5. Resultats sur le test final
 
-## Resultats du test final
+| Modele | QLIKE | RMSE | MAE |
+|---|---:|---:|---:|
+| GARCH 2022 | 1.622089 | 2.415627 | 1.880875 |
+| GRU 2018 | 1.702346 | 2.437984 | 1.784932 |
 
-| Modele | QLIKE | MSE | RMSE | MAE |
-|---|---:|---:|---:|---:|
-| GARCH 2022 | 1.622089 | 5.835254 | 2.415627 | 1.880875 |
-| GRU 2018 | 1.702346 | 5.943765 | 2.437984 | 1.784932 |
+GRU obtient le meilleur QLIKE en validation.
+GARCH obtient le meilleur QLIKE et RMSE sur le test.
+GRU obtient le meilleur MAE sur le test.
 
-GARCH obtient le meilleur QLIKE sur le test.
-GRU obtient la meilleure MAE.
+## 6. Gestion des risques
 
-## Gestion des risques
+Calcul de la VaR et de l'Expected Shortfall
+aux niveaux de confiance de 95 % et 99 %.
 
-La VaR et l'Expected Shortfall sont calcules
-aux niveaux de confiance de 95% et 99%.
+Backtesting :
+- Test de Kupiec.
+- Test de Christoffersen.
+- Test de couverture conditionnelle.
 
-Les tests de Kupiec et Christoffersen
-ne rejettent pas les hypotheses nulles a 95%.
+A 95 %, GRU presente 5 exceptions et GARCH 6.
+A 99 %, aucune exception pour les deux modeles.
 
-GRU presente 5 exceptions a 95% contre 6 pour GARCH.
-Aucune exception n'est observee a 99%.
+Les tests disponibles ne rejettent pas les modeles
+au seuil de significativite de 5 %.
 
-## Conclusion
+## 7. Limites
+
+- Validation limitee a 63 observations.
+- Test final limite a 64 observations.
+- Faible puissance statistique du backtesting a 99 %.
+- Evaluation descriptive de l'Expected Shortfall.
+- Calibration GRU issue du modele initial.
+- Absence d'Early Stopping.
+- Verification chronologique des CSV a confirmer.
+
+## 8. Conclusion
 
 Le Deep Learning ne surpasse pas systematiquement
 les modeles econometriques.
 
-La pertinence de l'historique depend du modele.
+GRU est le meilleur candidat selon le QLIKE
+de validation, tandis que GARCH reste competitif
+sur le test final.
 
-GRU reste le candidat selectionne sur validation.
-GARCH constitue une reference robuste sur le test.
-
-## Limites
-
-- Validation limitee a 63 observations.
-- Test limite a 64 observations.
-- Faible puissance des tests de risque a 99%.
-- Periode de test deja incluse dans une evaluation anterieure.
-- Calibration Student-t du GRU sur 63 residus de validation.
-- Transfert de cette calibration au GRU reentraine.
-- Evaluation descriptive de l'Expected Shortfall.
-- Une seule graine aleatoire pour le Deep Learning.
-
-Une evaluation prospective complementaire est necessaire.
+Le test final ne doit pas servir a modifier
+retroactivement la selection du modele.

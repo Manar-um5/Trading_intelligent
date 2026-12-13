@@ -18,3 +18,9 @@ __pycache__/
 reports/demo_training/
 
 data/updates/
+
+# D08 - Runtime files
+reports/operations/D08/*.log
+reports/operations/D08/signal_*.json
+reports/operations/D08/journal_signaux.csv
+reports/operations/D08/pipeline.lock/

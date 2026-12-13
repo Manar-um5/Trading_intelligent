@@ -24,3 +24,7 @@ reports/operations/D08/*.log
 reports/operations/D08/signal_*.json
 reports/operations/D08/journal_signaux.csv
 reports/operations/D08/pipeline.lock/
+
+reports/operations/D08/portfolio_state.json
+reports/operations/D08/portfolio_state.tmp
+reports/operations/D08/journal_portefeuille.csv

@@ -23,6 +23,6 @@ trap 'exit 143' TERM
 
 echo "=== EXECUTION D08 : $(date) ==="
 
-"$PYTHON" src/pipeline_d08.py --refresh
+"$PYTHON" src/portfolio_d08.py
 
 echo "=== FIN EXECUTION D08 ==="

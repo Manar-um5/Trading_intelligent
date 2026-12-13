@@ -75,3 +75,43 @@ gjr.params.to_csv(
 )
 
 print("\nRésultats enregistrés dans reports/")
+
+# Export des preuves statistiques pour D10
+from scipy.stats import chi2
+
+ic = gjr.conf_int(alpha=0.05)
+
+preuves = pd.DataFrame({
+    "coefficient": gjr.params,
+    "erreur_standard": gjr.std_err,
+    "statistique_t": gjr.tvalues,
+    "p_value": gjr.pvalues,
+    "IC_95_inf": ic.iloc[:, 0],
+    "IC_95_sup": ic.iloc[:, 1]
+})
+
+preuves.to_csv(
+    REPORTS / "D04_GJR_inference_statistique.csv"
+)
+
+lr = 2 * (gjr.loglikelihood - garch.loglikelihood)
+p_lr = chi2.sf(lr, df=1)
+
+pd.DataFrame([{
+    "statistique_LR": lr,
+    "degres_liberte": 1,
+    "p_value_LR_asymptotique": p_lr,
+    "delta_AIC": garch.aic - gjr.aic,
+    "delta_BIC": garch.bic - gjr.bic,
+    "ratio_chocs": (
+        gjr.params["alpha[1]"] + gamma
+    ) / gjr.params["alpha[1]"]
+}]).to_csv(
+    REPORTS / "D04_GJR_test_vraisemblance.csv",
+    index=False
+)
+
+print("\n=== TEST DU RAPPORT DE VRAISEMBLANCE ===")
+print("LR :", lr)
+print("p-value asymptotique :", p_lr)
+print("\nPreuves statistiques D10 sauvegardees.")

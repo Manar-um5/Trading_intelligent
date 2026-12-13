@@ -7,12 +7,24 @@ une plateforme d'aide à la décision financière
 fondée sur la prévision des rendements,
 la modélisation du risque et le trading algorithmique.
 
-## 2. Problématique
+## 2. Problématique scientifique officielle B08
 
-Comment combiner les modèles statistiques,
-le Machine Learning et le Deep Learning pour
-construire une stratégie quantitative sur EEM
-tout en maîtrisant le risque financier ?
+L’asymétrie des chocs affecte-t-elle la fiabilité
+des mesures de risque et les décisions sur
+marchés émergents ?
+
+### Expérience distinctive
+
+Comparer GARCH symétrique à une extension
+asymétrique, lorsque celle-ci est statistiquement
+justifiée.
+
+### Angle de discussion
+
+Asymétrie et couverture de la VaR.
+
+Source : Cahier commun Quant Lab,
+Tawfik Masrour, novembre 2026, pages 3 et 4.
 
 ## 3. Objectifs
 
@@ -98,9 +110,8 @@ dans un environnement reproductible.
 
 ## 10. Limites du cadrage
 
-La problématique spécifique imposée à la variante B08
-et la conformité du découpage temporel expérimental
-restent à confirmer avec le cahier des charges officiel.
+La problématique B08 est confirmée par le cahier officiel.
+La conformité du découpage temporel reste à confirmer.
 
 Le projet constitue une expérimentation académique
 et non un système de trading réel.

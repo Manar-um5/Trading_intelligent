@@ -147,3 +147,84 @@ Les strategies seront comparees a Buy and Hold
 et Cash, en tenant compte des frais de transaction
 et du slippage.
 
+## 9. Analyse approfondie des features et audit temporel
+
+### Etude de selection des variables
+
+Huit groupes de features et deux baselines
+sont compares sur trois historiques, soit
+30 configurations dans l'etude Ridge initiale.
+
+La validation croisee utilise cinq folds
+chronologiques pour cette etude, contre trois
+pour les comparaisons ML suivantes.
+
+Resultats sur validation, historique 2018 :
+
+| Configuration | Features | RMSE |
+|---|---:|---:|
+| F4 EEM + SPY | 10 | 2.147297 |
+| F2 SPY | 5 | 2.148086 |
+| F1 EEM | 5 | 2.151285 |
+| F5 EEM + SPY + Volatilite | 12 | 2.152922 |
+| F6 Toutes | 15 | 2.154674 |
+| F7 Moyennes | 2 | 2.159974 |
+| F8 Correlation | 1 | 2.162349 |
+| Baseline Zero | 0 | 2.163326 |
+| F3 Volatilite | 2 | 2.167819 |
+
+EEM + SPY ameliore le RMSE de la baseline
+zero d'environ 0.74 %.
+
+L'ajout de variables ne garantit pas une
+amelioration des performances.
+
+Le MLP de regression selectionne utilise
+uniquement les cinq variables EEM et obtient
+un RMSE de validation de 2.082370.
+
+Le MLP de classification utilise les 15 variables
+et obtient un Brier Score de 0.236162.
+
+Les six configurations finales retiennent
+un historique debutant en 2018.
+
+### Audit statique du code
+
+Six scripts du pipeline experimental D05
+ont ete examines.
+
+Controles :
+
+- Synchronisation EEM et SPY par date.
+- Cible du lendemain construite avec shift(-1).
+- Retards positifs pour les rendements passes.
+- Fenetres glissantes non centrees.
+- Separation selon la date cible.
+- StandardScaler integre aux pipelines.
+- TimeSeriesSplit pour les hyperparametres.
+- Selection des configurations sur validation.
+- Reentrainement sur Train + Validation.
+- Test reserve a l'evaluation finale dans le code.
+
+Aucune fuite temporelle directe n'a ete identifiee
+dans les scripts D05 examines.
+
+Les rendements contemporains EEM et SPY sont
+disponibles apres la cloture du jour du signal.
+
+Cet audit statique ne constitue pas une preuve
+exhaustive de l'integrite des donnees sources
+ni de l'ensemble des pipelines D03 et D04.
+
+### Conclusion
+
+Les gains observes en validation restent modestes.
+Aucun modele final de regression ne surpasse
+la baseline zero en RMSE sur le test.
+
+Aucun classificateur final ne surpasse
+la baseline en Brier Score sur le test.
+
+Le test ayant deja ete consulte, une evaluation
+prospective independante reste necessaire.

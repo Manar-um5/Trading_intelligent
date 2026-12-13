@@ -71,7 +71,7 @@ Resultats du test :
 
 ## Verification
 
-- 13 tests unitaires existants reussis.
+- 13 tests historiques D06 et 12 nouveaux tests B08 reussis.
 - Controles des nouveaux rapports reussis.
 - Concordance des rendements logarithmiques verifiee.
 - Configuration Prophet validation/test confirmee.
@@ -108,3 +108,84 @@ Ces resultats ne constituent pas une preuve de
 rentabilite future.
 
 Les rapports seront integres au dashboard D07.
+
+## Etude complementaire B08 : impact de l'asymetrie
+
+### Protocole comparatif controle
+
+Le modele MLP de regression et les seuils
+de la strategie S5 sont conserves :
+
+- Rendement prevu > 0.20 %.
+- VaR 95 % <= 2.50 %.
+- Aucun filtre de classification.
+- Capital initial : 100000 USD.
+- Frais : 0.05 % par transaction.
+- Slippage : 0.05 % par transaction.
+
+Seul le modele de risque est modifie.
+Aucune reoptimisation des seuils sur le test.
+
+### Resultats sur 64 seances
+
+| Strategie | Rendement net % | Sharpe | Drawdown % | Exposition % | Transactions |
+|---|---:|---:|---:|---:|---:|
+| S5-GARCH | 5.9699 | 2.7708 | 1.3544 | 14.0625 | 17 |
+| S5-GJR | 4.4941 | 2.1565 | 1.3544 | 12.5000 | 15 |
+| S5-GRU | 2.3184 | 1.6354 | 1.1439 | 6.2500 | 7 |
+
+| Strategie | Capital final USD | Couts USD |
+|---|---:|---:|
+| S5-GARCH | 105969.8508 | 1742.6140 |
+| S5-GJR | 104494.1420 | 1529.7671 |
+| S5-GRU | 102318.3963 | 708.1620 |
+
+La strategie S5-GRU originale est reproduite
+avec succes.
+
+### Analyse des decisions
+
+Le 26/10/2026 :
+
+- Rendement MLP prevu : 0.2076 %.
+- VaR GARCH : 2.1428 %.
+- VaR GJR-GARCH : 2.5073 %.
+- VaR GRU : 3.1936 %.
+
+GARCH autorise un achat.
+GJR-GARCH et GRU restent en cash.
+
+Le 27/10/2026, GARCH execute une vente,
+alors que GJR-GARCH reste en cash.
+
+Une position journaliere et deux actions
+different entre GARCH et GJR-GARCH.
+
+L'asymetrie reduit l'exposition de 1.5625 point
+et les couts d'environ 212.85 USD, mais aussi
+le rendement net d'environ 1.48 point.
+
+### Conclusion B08
+
+L'asymetrie affecte concretement les decisions
+du moteur de trading.
+
+Elle conduit ici a un filtrage plus conservateur,
+sans amelioration du rendement ni du drawdown
+par rapport a GARCH.
+
+La strategie S5-GRU selectionnee sur validation
+est conservee pour le paper trading.
+
+La comparaison complementaire est exploratoire :
+le test a deja ete consulte et contient seulement
+64 observations.
+
+Aucune superiorite statistique ni rentabilite
+future ne peut etre deduite de ces resultats.
+
+### Reproductibilite
+
+    python src/asymmetry_trading_d06.py
+
+Rapports : reports/experiments/D06/D06_B08_*.csv.

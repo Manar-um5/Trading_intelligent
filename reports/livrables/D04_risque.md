@@ -84,3 +84,90 @@ sur le test final.
 
 Le test final ne doit pas servir a modifier
 retroactivement la selection du modele.
+
+## 9. Etude complementaire B08 : asymetrie des chocs
+
+### Significativite statistique
+
+Sur l'echantillon initial de 1258 observations :
+
+- Gamma GJR-GARCH : 0.142806.
+- P-value robuste : 0.000102.
+- Intervalle de confiance a 95 % : [0.070767 ; 0.214845].
+- AIC GARCH : 4166.495914.
+- AIC GJR-GARCH : 4151.400392.
+- BIC GARCH : 4192.182306.
+- BIC GJR-GARCH : 4182.224063.
+- Test LR asymptotique : 17.095521.
+- P-value LR : 0.00003555.
+
+Le coefficient gamma positif et significatif indique
+une reaction asymetrique de la volatilite aux chocs.
+
+Le coefficient associe aux chocs negatifs est environ
+5.69 fois celui des chocs positifs, en estimation
+ponctuelle. Ce ratio ne dispose pas d'un intervalle
+de confiance et alpha seul n'est pas significatif.
+
+### Comparaison sur un historique commun
+
+Les deux modeles sont estimes sur un historique
+debutant en janvier 2022 et se terminant le 31/07/2026.
+
+Test : 03/08/2026 au 30/10/2026, 64 observations.
+
+| Modele | QLIKE | RMSE | MAE |
+|---|---:|---:|---:|
+| GARCH | 1.622089 | 2.415627 | 1.880875 |
+| GJR-GARCH | 1.616883 | 2.406100 | 1.899823 |
+
+Gamma GJR-GARCH : 0.102352.
+P-value robuste : 0.003627.
+
+Le GJR-GARCH ameliore legerement le QLIKE
+(environ 0.32 %) et le RMSE, mais pas le MAE.
+La significativite de ces gains predictifs
+n'est pas demontree.
+
+### Impact sur la VaR et l'ES
+
+| Modele | VaR 95 % moyenne | ES 95 % moyenne | Exceptions |
+|---|---:|---:|---:|
+| GARCH | 2.149749 | 2.989713 | 6 |
+| GJR-GARCH | 2.215489 | 3.053544 | 6 |
+
+Les deux modeles obtiennent les memes resultats
+de couverture a 95 % :
+
+- Kupiec : p-value = 0.149801.
+- Christoffersen : p-value = 0.306641.
+- Couverture conditionnelle : p-value = 0.210203.
+
+A 99 %, aucune exception n'est observee.
+Le test d'independance n'est pas calculable
+en l'absence de transitions suffisantes.
+
+L'asymetrie augmente les estimations moyennes
+de risque sans amelioration observee de la couverture.
+
+### Conclusion scientifique B08
+
+L'asymetrie est statistiquement significative
+dans les echantillons d'estimation examines.
+Son integration modifie les estimations de risque,
+mais sa superiorite predictive n'est pas demontree.
+
+Les echantillons d'estimation se recouvrent.
+Le test de 64 observations a deja ete consulte.
+Les conclusions restent exploratoires.
+
+L'ES fait l'objet d'une evaluation descriptive,
+et non d'une validation statistique formelle.
+
+### Reproductibilite
+
+    python src/gjr_garch_d04.py
+    python src/asymmetry_experiment_d04.py
+
+Les nouveaux rapports sont disponibles dans
+reports/experiments/D04/D04_B08_*.csv.

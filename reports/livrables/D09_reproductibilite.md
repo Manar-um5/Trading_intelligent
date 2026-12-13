@@ -26,11 +26,11 @@ composants testés du projet B08 EEM QuantLab.
 
 Résultats observés :
 
-- Tests exécutés : 41
-- Tests réussis : 41
+- Tests exécutés : 53
+- Tests réussis : 53
 - Tests échoués : 0
 - Taux de réussite : 100 %
-- Temps d'exécution : 3,18 secondes
+- Temps d'exécution : 2,61 secondes
 
 ## 5. Reproductibilité des prédictions
 
@@ -87,6 +87,45 @@ reste à terminer.
 
 ## 10. Conclusion
 
-Les 41 tests automatisés sont réussis.
+Les 53 tests automatisés sont réussis.
 La reproductibilité numérique des 64 prédictions
 historiques est validée.
+
+## 11. Validation complementaire B08
+
+Campagne complete du 13/12/2026 :
+
+| Suite | Tests reussis |
+|---|---:|
+| D06 | 13 |
+| D08 | 23 |
+| Portefeuille | 5 |
+| Asymetrie B08 | 12 |
+| Total | 53 |
+
+Les 12 nouveaux tests couvrent notamment :
+
+- Recurrences GARCH et GJR-GARCH.
+- Asymetrie des chocs.
+- Calcul de la VaR et de l'ES Student.
+- Exceptions et coherence des mesures de risque.
+- Separation chronologique.
+- Alignement des dates de signal.
+- Concordance des rapports D04 et D06.
+- Conservation des seuils de decision.
+- Reproduction de S5-GRU.
+- Comparaison des actions de trading.
+- Coherence des indicateurs financiers controles.
+
+Commande :
+
+    python -m pytest tests/ -v
+
+Resultat observe : 53 passed in 2.61s.
+
+Commit des tests : cc196fb.
+
+Ces controles portent principalement sur la
+coherence des resultats et leur integration.
+Ils ne constituent pas une preuve exhaustive
+d'absence de fuite temporelle ou d'anomalie.

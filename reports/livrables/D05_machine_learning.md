@@ -151,7 +151,7 @@ et du slippage.
 
 ### Etude de selection des variables
 
-Huit groupes de features et deux baselines
+Huit configurations de features et deux baselines
 sont compares sur trois historiques, soit
 30 configurations dans l'etude Ridge initiale.
 
@@ -228,3 +228,42 @@ la baseline en Brier Score sur le test.
 
 Le test ayant deja ete consulte, une evaluation
 prospective independante reste necessaire.
+
+## Fondements mathematiques du Machine Learning
+
+Cible de regression :
+
+    y(t) = r(t+1)
+
+Cible de classification :
+
+    y(t) = 1 si r(t+1) > 0, sinon 0
+
+Regression Ridge :
+
+    L = somme((y - prediction)^2)
+        + lambda * somme(beta(j)^2)
+
+Regression logistique :
+
+    p(t) = 1 / (1 + exp(-z(t)))
+
+Random Forest combine les predictions
+de plusieurs arbres de decision.
+
+MLP combine des transformations lineaires
+et des fonctions d'activation non lineaires.
+
+Score de Brier :
+
+    Brier = moyenne((p(t) - y(t))^2)
+
+ROC-AUC mesure la discrimination entre les classes.
+Une valeur de 0.5 correspond au niveau du hasard.
+
+Les variables explicatives sont disponibles
+a la cloture de t pour predire la seance t+1.
+
+L'audit statique des scripts D05 n'a pas identifie
+de fuite temporelle directe, sans constituer
+une garantie exhaustive du pipeline.

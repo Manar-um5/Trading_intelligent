@@ -30,6 +30,7 @@ Yahoo Finance
 - decision_d08.py : moteur de decision S5
 - calendar_d08.py : calendrier NYSE et fraicheur
 - pipeline_d08.py : orchestration
+- portfolio_d08.py : gestion du portefeuille fictif persistant
 - reproducibility_d08.py : validation numerique
 - pipeline_d08.json : configuration figee
 - run_d08.sh : automatisation
@@ -112,12 +113,14 @@ Les quatre controles numeriques sont valides.
 
 - D06 : 13 tests reussis
 - D08 : 23 tests reussis
-- Total : 36/36
+- Portefeuille persistant : 5 tests reussis
+- Asymetrie B08 : 12 tests reussis
+- Total : 53/53
 - Taux de reussite : 100 %
 
 Commande :
 
-    python -m unittest discover -s tests -p "test_*.py" -v
+    python -m pytest tests/ -v
 
 ## 10. Validation operationnelle
 
@@ -139,8 +142,8 @@ Date de validation : 13 decembre 2026.
 ## 11. Limites
 
 - Aucune execution financiere reelle.
-- Absence de gestion persistante du portefeuille.
-- Position vide par defaut dans le script Cron.
+- Persistance du portefeuille validee par 5 tests sur donnees synthetiques.
+- Le script run_d08.sh appelle portfolio_d08.py pour la gestion du portefeuille persistant.
 - Dependances aux donnees Yahoo Finance.
 - Risque de revisions des donnees historiques.
 - Performances historiques non garanties dans le futur.

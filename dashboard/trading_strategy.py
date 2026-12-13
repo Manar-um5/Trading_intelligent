@@ -8,7 +8,7 @@ from src.strategy_d06 import decision
 def show_trading_strategy(reports):
 
     st.subheader("Stratégie de trading algorithmique")
-    st.caption("B08 - EEM | Ridge + Logistic + GARCH")
+    st.caption("Ancien protocole : Ridge + Logistic + GARCH | S5 dans le dernier onglet")
 
     config = json.loads(
         (reports.parent / "configs/strategy_d06.json").read_text()
@@ -276,3 +276,6 @@ def show_trading_strategy(reports):
     with tab5:
         from dashboard.advanced_experiments import show_advanced_strategy
         show_advanced_strategy(reports)
+        st.divider()
+        from dashboard.b08_experiments import show_b08_decisions
+        show_b08_decisions(reports)

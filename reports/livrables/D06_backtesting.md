@@ -189,3 +189,44 @@ future ne peut etre deduite de ces resultats.
     python src/asymmetry_trading_d06.py
 
 Rapports : reports/experiments/D06/D06_B08_*.csv.
+
+## Formalisation mathematique de la strategie
+
+Regle S5 :
+
+    Position(t+1) = 1 si :
+        prediction_MLP > 0.20 %
+        et VaR95 <= 2.50 %
+
+    Position(t+1) = 0 sinon.
+
+Le signal est calcule apres la cloture de t.
+La transaction est executee a l'ouverture ajustee
+de la seance t+1.
+
+Rendement net cumule :
+
+    R = 100 * (Capital_final / Capital_initial - 1)
+
+Ratio de Sharpe annualise :
+
+    Sharpe = sqrt(252) * moyenne(R_journalier)
+             / ecart_type(R_journalier)
+
+Le taux sans risque est fixe a zero.
+
+Drawdown :
+
+    DD(t) = 100 * (Capital(t) / Sommet(t) - 1)
+
+Exposition :
+
+    Exposition = 100 * moyenne(Position(t))
+
+Capital initial : 100 000 USD.
+
+La comparaison B08 conserve les memes predictions
+MLP, seuils et couts de transaction.
+
+Seul le modele de risque varie entre GARCH,
+GJR-GARCH et GRU, sans reoptimisation sur le test.

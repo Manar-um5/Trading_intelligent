@@ -71,7 +71,7 @@ def show_advanced_risk(reports):
 
     st.info(
         "GRU retenu selon le QLIKE de validation. "
-        "GARCH reste meilleur en QLIKE sur le test."
+        "GARCH dépasse GRU en QLIKE sur le test initial."
     )
 
     st.divider()

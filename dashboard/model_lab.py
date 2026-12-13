@@ -9,8 +9,8 @@ def show_model_lab(reports):
     st.caption("B08 - EEM | Econométrie, ML et Deep Learning")
 
     tab1, tab2, tab3, tab4 = st.tabs([
-        "Econométrie - D03",
-        "Machine Learning - D05",
+        "D03 historique",
+        "D05 historique",
         "Prévisions et résidus",
         "Modèles améliorés D03-D05"
     ])
@@ -34,7 +34,7 @@ def show_model_lab(reports):
             width="stretch"
         )
 
-        st.info("Modèle retenu dans D03 : Naïf")
+        st.info("Ancien protocole D03 : modèle naïf")
 
         st.markdown("### Diagnostic des résidus ARIMA")
 
@@ -210,3 +210,7 @@ def show_model_lab(reports):
         )
 
         show_model_experiments(reports)
+        st.divider()
+        from dashboard.b08_experiments import show_b08_features
+        show_b08_features(reports)
+

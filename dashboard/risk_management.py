@@ -51,10 +51,10 @@ def show_risk_management(reports):
     )
 
     tab1, tab2, tab3, tab4, tab5 = st.tabs([
-        "Modèles GARCH",
-        "VaR et ES",
-        "Validation du risque",
-        "Contraintes du portefeuille",
+        "GARCH historique",
+        "VaR et ES historiques",
+        "Validation historique",
+        "Contraintes historiques",
         "Comparaison GARCH et Deep Learning"
     ])
 
@@ -79,7 +79,7 @@ def show_risk_management(reports):
         )
 
         st.success(
-            "GARCH retenu : QLIKE et MSE de variance "
+            "Ancien protocole : GARCH retenu, QLIKE et MSE "
             "inférieures à celles de GJR-GARCH."
         )
 
@@ -342,3 +342,6 @@ def show_risk_management(reports):
     with tab5:
         from dashboard.advanced_experiments import show_advanced_risk
         show_advanced_risk(reports)
+        st.divider()
+        from dashboard.b08_experiments import show_b08_risk
+        show_b08_risk(reports)

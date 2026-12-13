@@ -7,7 +7,7 @@ import json
 def show_backtesting(reports):
 
     st.subheader("Evaluation des performances de trading")
-    st.caption("B08 - EEM | Backtesting historique D06")
+    st.caption("Ancien protocole D06 | Résultats B08 actualisés dans le dernier onglet")
 
     config = json.loads(
         (reports.parent / "configs/strategy_d06.json").read_text()
@@ -316,3 +316,6 @@ def show_backtesting(reports):
     with tab6:
         from dashboard.advanced_experiments import show_advanced_backtesting
         show_advanced_backtesting(reports)
+        st.divider()
+        from dashboard.b08_experiments import show_b08_backtesting
+        show_b08_backtesting(reports)

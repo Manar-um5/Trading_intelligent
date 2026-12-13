@@ -171,3 +171,165 @@ et non d'une validation statistique formelle.
 
 Les nouveaux rapports sont disponibles dans
 reports/experiments/D04/D04_B08_*.csv.
+
+## Fondements mathematiques du risque
+
+Variance conditionnelle :
+
+    epsilon(t) = sigma(t) * z(t)
+    h(t) = sigma(t)^2
+
+ARCH(q) :
+
+    h(t) = omega + somme(alpha(i) * epsilon(t-i)^2)
+
+GARCH(1,1) :
+
+    h(t) = omega + alpha * epsilon(t-1)^2
+           + beta * h(t-1)
+
+GJR-GARCH(1,1) :
+
+    h(t) = omega + alpha * epsilon(t-1)^2
+           + gamma * I(epsilon(t-1) < 0)
+           * epsilon(t-1)^2 + beta * h(t-1)
+
+Un choc positif est pondere par alpha.
+Un choc negatif est pondere par alpha + gamma.
+
+Hypotheses statistiques :
+
+    H0 : gamma = 0
+    H1 : gamma != 0
+
+La p-value robuste initiale de 0.000102 permet
+de rejeter H0 au seuil de 5 %.
+
+Value at Risk au niveau de confiance c :
+
+    VaR(c,t) = -mu(t) - sigma(t) * q(1-c)
+
+Expected Shortfall :
+
+    ES(c,t) = -mu(t) - sigma(t) * E[Z | Z < q(1-c)]
+
+Les innovations suivent une distribution de Student
+standardisee a variance unitaire pour les calculs de risque.
+
+Fonction de perte QLIKE utilisee :
+
+    QLIKE = moyenne(ln(h(t)) + r(t)^2 / h(t))
+
+Exception VaR :
+
+    r(t) < -VaR(c,t)
+
+Kupiec teste la couverture inconditionnelle.
+Christoffersen teste notamment l'independance
+des exceptions.
+
+La significativite de gamma ne garantit pas
+une meilleure performance hors echantillon.
+
+## Fondements mathematiques du Deep Learning
+
+### LSTM (Long Short-Term Memory)
+
+Le LSTM utilise une memoire interne et trois portes
+pour controler la conservation des informations temporelles.
+
+    f(t) = sigmoid(Wf*x(t) + Uf*h(t-1) + bf)
+    i(t) = sigmoid(Wi*x(t) + Ui*h(t-1) + bi)
+    o(t) = sigmoid(Wo*x(t) + Uo*h(t-1) + bo)
+    g(t) = tanh(Wg*x(t) + Ug*h(t-1) + bg)
+    C(t) = f(t)*C(t-1) + i(t)*g(t)
+    h(t) = o(t)*tanh(C(t))
+
+Les portes f, i et o correspondent respectivement
+a l'oubli, a l'entree et a la sortie.
+
+### GRU (Gated Recurrent Unit)
+
+Le GRU utilise deux portes principales : une porte
+de reinitialisation et une porte de mise a jour.
+
+    r(t) = sigmoid(Wr*x(t) + br + Ur*h(t-1) + cr)
+    z(t) = sigmoid(Wz*x(t) + bz + Uz*h(t-1) + cz)
+    n(t) = tanh(Wn*x(t) + bn + r(t)*(Un*h(t-1) + cn))
+    h(t) = (1-z(t))*n(t) + z(t)*h(t-1)
+
+Cette formulation correspond a la convention PyTorch.
+
+### Architecture implementee
+
+- Fenetre temporelle de 20 seances.
+- Couche recurrente LSTM ou GRU.
+- Couche lineaire de sortie.
+- Activation Softplus.
+- Optimiseur Adam.
+- Fonction de perte QLIKE.
+- Gradient clipping.
+
+La fonction Softplus garantit une estimation
+strictement positive de la variance en arithmetique exacte.
+
+    Softplus(x) = ln(1 + exp(x))
+
+Les modeles apprennent les dependances temporelles
+des rendements afin d'estimer la variance conditionnelle.
+
+### Interpretation comparative
+
+Le GRU obtient le meilleur QLIKE en validation,
+avec un score de 2.773351, contre 3.004956 pour LSTM.
+
+Cependant, les resultats hors echantillon ne demontrent
+pas une superiorite systematique du Deep Learning
+sur les modeles econometriques.
+
+
+## Hyperparametres des modeles Deep Learning
+
+| Hyperparametre | LSTM | GRU |
+|---|---|---|
+| Lookback | 20 | 20 |
+| Input size | 1 | 1 |
+| Hidden size | 32 | 32 |
+| Couches recurrentes | 1 | 1 |
+| Epochs | 50 | 50 |
+| Batch size | 32 | 32 |
+| Learning rate | 0.001 | 0.001 |
+| Optimiseur | Adam | Adam |
+| Loss | QLIKE | QLIKE |
+| Activation | Softplus | Softplus |
+| Seed | 42 | 42 |
+
+### Construction des sequences
+
+Chaque sequence contient les 20 derniers rendements
+EEM normalises.
+
+    x(t) = (r(t) - moyenne_train) / std_train
+
+La cible est le rendement journalier suivant au carre,
+utilise comme proxy de la variance realisee.
+
+    y(t+1) = r(t+1)^2
+
+La sortie du dernier etat recurrent est transformee
+par une couche lineaire et une activation Softplus.
+
+    variance_prevue = Softplus(W*h + b) + 0.000001
+
+La constante positive assure la stabilite numerique.
+
+Le GRU final est reentraine sur Train + Validation,
+avec un historique debutant en 2018.
+
+Les parametres de normalisation sont calcules
+sur cet historique, sans utiliser le test.
+
+Sources :
+- src/deep_volatility_d04.py
+- src/final_gru_d04.py
+

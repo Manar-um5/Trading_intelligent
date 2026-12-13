@@ -85,12 +85,13 @@ def show_backtesting(reports):
 
     c4.metric("Transactions", len(trades))
 
-    tab1, tab2, tab3, tab4, tab5 = st.tabs([
+    tab1, tab2, tab3, tab4, tab5, tab6 = st.tabs([
         "Capital",
         "Risque et performances",
         "Frais et exposition",
         "Sensibilite aux couts",
-        "Journal des transactions"
+        "Journal des transactions",
+        "Backtesting hybride D06"
     ])
 
     with tab1:
@@ -105,7 +106,7 @@ def show_backtesting(reports):
             labels={"value": "Capital USD", "variable": "Strategie"}
         )
 
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
         rendement = equity.copy()
 
@@ -122,7 +123,7 @@ def show_backtesting(reports):
                 color_discrete_map=couleurs,
                 title="Rendements cumules (%)"
             ),
-            use_container_width=True
+            width="stretch"
         )
 
         st.info(
@@ -137,7 +138,7 @@ def show_backtesting(reports):
         st.dataframe(
             metrics.round(4),
             hide_index=True,
-            use_container_width=True
+            width="stretch"
         )
 
         drawdown = equity[["Date"]].copy()
@@ -158,7 +159,7 @@ def show_backtesting(reports):
                 color_discrete_map=couleurs,
                 title="Drawdown (%)"
             ),
-            use_container_width=True
+            width="stretch"
         )
 
         st.plotly_chart(
@@ -172,7 +173,7 @@ def show_backtesting(reports):
                 barmode="group",
                 title="Comparaison des risques (%)"
             ),
-            use_container_width=True
+            width="stretch"
         )
 
         st.caption(
@@ -212,7 +213,7 @@ def show_backtesting(reports):
                 y="Exposition_pct",
                 title="Exposition du portefeuille en cloture (%)"
             ),
-            use_container_width=True
+            width="stretch"
         )
 
         couts = bt[["Date"]].copy()
@@ -228,7 +229,7 @@ def show_backtesting(reports):
                 y=["Frais", "Slippage", "Total"],
                 title="Couts cumules (USD)"
             ),
-            use_container_width=True
+            width="stretch"
         )
 
     with tab4:
@@ -240,7 +241,7 @@ def show_backtesting(reports):
         st.dataframe(
             sensibilite.round(4),
             hide_index=True,
-            use_container_width=True
+            width="stretch"
         )
 
         st.plotly_chart(
@@ -250,7 +251,7 @@ def show_backtesting(reports):
                 y="Rendement_net_pct",
                 title="Rendement net avec adaptation des signaux"
             ),
-            use_container_width=True
+            width="stretch"
         )
 
         st.write("Scenario 2 : signaux fixes")
@@ -258,7 +259,7 @@ def show_backtesting(reports):
         st.dataframe(
             fixe.round(4),
             hide_index=True,
-            use_container_width=True
+            width="stretch"
         )
 
         st.plotly_chart(
@@ -268,7 +269,7 @@ def show_backtesting(reports):
                 y="Rendement_net_pct",
                 title="Impact des couts a signaux identiques"
             ),
-            use_container_width=True
+            width="stretch"
         )
 
         st.caption(
@@ -281,7 +282,7 @@ def show_backtesting(reports):
 
         st.dataframe(
             trades,
-            use_container_width=True,
+            width="stretch",
             hide_index=True
         )
 
@@ -310,3 +311,8 @@ def show_backtesting(reports):
         "Simulation academique : prix ajustes, "
         "quantites fractionnaires, aucun argent reel."
     )
+
+
+    with tab6:
+        from dashboard.advanced_experiments import show_advanced_backtesting
+        show_advanced_backtesting(reports)

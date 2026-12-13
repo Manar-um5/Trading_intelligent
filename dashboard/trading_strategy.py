@@ -143,11 +143,12 @@ def show_trading_strategy(reports):
     c3.metric("SELL", int((df["signal"] == "SELL").sum()))
     c4.metric("HOLD", int((df["signal"] == "HOLD").sum()))
 
-    tab1, tab2, tab3, tab4 = st.tabs([
+    tab1, tab2, tab3, tab4, tab5 = st.tabs([
         "Règles de décision",
         "Signaux de trading",
         "Analyse par séance",
-        "Journal des transactions"
+        "Journal des transactions",
+        "Stratégies hybrides D06"
     ])
 
     with tab1:
@@ -161,7 +162,7 @@ def show_trading_strategy(reports):
         st.write(f"Coût aller-retour : {cout:.2f}%")
 
         st.success("BUY : conditions satisfaites, aucune position")
-        st.error("SELL : condition non satisfaite, position ouverte")
+        st.warning("SELL : condition non satisfaite, position ouverte")
         st.info("HOLD : maintien en cash ou conservation de la position")
 
         st.caption("Signal à la clôture t, exécution à l'ouverture t+1.")
@@ -182,7 +183,7 @@ def show_trading_strategy(reports):
                     "HOLD": "#94A3B8"
                 }
             ),
-            use_container_width=True
+            width="stretch"
         )
 
         fig = px.line(
@@ -203,7 +204,7 @@ def show_trading_strategy(reports):
                 marker=dict(color=color, size=9)
             )
 
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
         filtre = st.multiselect(
             "Filtrer les signaux",
@@ -213,7 +214,7 @@ def show_trading_strategy(reports):
 
         st.dataframe(
             df[df["signal"].isin(filtre)],
-            use_container_width=True
+            width="stretch"
         )
 
     with tab3:
@@ -255,7 +256,7 @@ def show_trading_strategy(reports):
         c2.metric("Frais", f"${trades['frais'].sum():,.2f}")
         c3.metric("Slippage", f"${trades['slippage'].sum():,.2f}")
 
-        st.dataframe(trades, use_container_width=True)
+        st.dataframe(trades, width="stretch")
 
         st.download_button(
             "Exporter les transactions",
@@ -270,3 +271,8 @@ def show_trading_strategy(reports):
         file_name=f"signaux_{suffix}.csv",
         mime="text/csv"
     )
+
+
+    with tab5:
+        from dashboard.advanced_experiments import show_advanced_strategy
+        show_advanced_strategy(reports)

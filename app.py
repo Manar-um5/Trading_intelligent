@@ -25,7 +25,8 @@ page = st.sidebar.radio(
         "03 - Risk Management",
         "04 - Trading Strategy",
         "05 - Backtesting",
-        "06 - Paper Trading"
+        "06 - Paper Trading",
+        "07 - Model Training"
     ]
 )
 
@@ -85,19 +86,19 @@ if page == "01 - Market Data":
         px.line(selected, x="Date", y="Adj Close",
                 title=f"{ticker} - Evolution du prix ajusté",
                 labels={"Adj Close": "Prix ajusté (USD)"}),
-        use_container_width=True
+        width="stretch"
     )
 
     st.plotly_chart(
         px.bar(selected, x="Date", y="Volume",
                title=f"{ticker} - Volume journalier"),
-        use_container_width=True
+        width="stretch"
     )
 
     st.plotly_chart(
         px.line(selected, x="Date", y="Rendement_pct",
                 title=f"{ticker} - Rendements journaliers (%)"),
-        use_container_width=True
+        width="stretch"
     )
 
     st.subheader("Qualité des données")
@@ -107,7 +108,7 @@ if page == "01 - Market Data":
     c2.metric("Rendements extrêmes (> 10 %)",
               int((selected["Rendement_pct"].abs() > 10).sum()))
 
-    st.dataframe(selected, use_container_width=True)
+    st.dataframe(selected, width="stretch")
 
     st.download_button(
         "Exporter les données CSV",
@@ -139,6 +140,10 @@ elif page == "05 - Backtesting":
 elif page == "06 - Paper Trading":
     from dashboard.paper_trading import show_paper_trading
     show_paper_trading(REPORTS)
+
+elif page == "07 - Model Training":
+    from dashboard.model_training import show_model_training
+    show_model_training(REPORTS)
 
 else:
     st.info("Module en cours de développement.")

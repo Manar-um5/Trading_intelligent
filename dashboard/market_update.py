@@ -98,7 +98,7 @@ def show_market_update(root, ticker):
 
         df = pd.read_csv(selected)
 
-        st.dataframe(df.tail(10), use_container_width=True)
+        st.dataframe(df.tail(10), width="stretch")
 
         st.download_button(
             "Exporter les données actualisées",

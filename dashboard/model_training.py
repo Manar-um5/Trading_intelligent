@@ -4,6 +4,7 @@ import plotly.express as px
 import subprocess
 import json
 import os
+import sys
 
 from pathlib import Path
 
@@ -14,15 +15,13 @@ def show_model_training(reports):
 
     st.info(
         "Entrainement sur Train et evaluation sur Validation. "
+        "Historique 2018. Configuration de demonstration. "
         "Les resultats officiels D03-D06 restent inchanges."
     )
 
     root = reports.parent
 
-    default_python = str(
-        Path.home() /
-        "miniforge3/envs/quantlab_d03/bin/python3.11"
-    )
+    default_python = sys.executable
 
     python_ml = st.text_input(
         "Interpreteur Python pour les modeles",
@@ -31,7 +30,7 @@ def show_model_training(reports):
 
     modele = st.selectbox(
         "Modele a entrainer",
-        ["Naif", "ARIMA", "Ridge",
+        ["Naif", "ARIMA", "Prophet", "Ridge",
          "Logistic", "RandomForest", "MLP"]
     )
 
@@ -146,7 +145,7 @@ def show_model_training(reports):
             y=["reel", "prediction"],
             title="Valeurs reelles et predictions"
         ),
-        use_container_width=True
+        width="stretch"
     )
 
     if "residu" in pred.columns:
@@ -156,7 +155,7 @@ def show_model_training(reports):
                 pred, x="residu", nbins=50,
                 title="Distribution des residus"
             ),
-            use_container_width=True
+            width="stretch"
         )
 
     if "probabilite_hausse" in pred.columns:
@@ -167,10 +166,10 @@ def show_model_training(reports):
                 y="probabilite_hausse",
                 title="Probabilite de hausse"
             ),
-            use_container_width=True
+            width="stretch"
         )
 
-    st.dataframe(pred, use_container_width=True)
+    st.dataframe(pred, width="stretch")
 
     st.download_button(
         "Exporter les predictions",

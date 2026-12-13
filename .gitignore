@@ -14,3 +14,7 @@ __pycache__/
 
 # Fichiers temporaires
 *.log
+
+reports/demo_training/
+
+data/updates/

@@ -8,10 +8,11 @@ def show_model_lab(reports):
     st.subheader("Laboratoire des modèles prédictifs")
     st.caption("B08 - EEM | Econométrie, ML et Deep Learning")
 
-    tab1, tab2, tab3 = st.tabs([
+    tab1, tab2, tab3, tab4 = st.tabs([
         "Econométrie - D03",
         "Machine Learning - D05",
-        "Prévisions et résidus"
+        "Prévisions et résidus",
+        "Modèles améliorés D03-D05"
     ])
 
     with tab1:
@@ -22,7 +23,7 @@ def show_model_lab(reports):
             reports / "D03_comparaison_finale_EEM.csv"
         )
 
-        st.dataframe(df, use_container_width=True)
+        st.dataframe(df, width="stretch")
 
         st.plotly_chart(
             px.bar(
@@ -30,7 +31,7 @@ def show_model_lab(reports):
                 barmode="group",
                 title="Comparaison des erreurs de prévision"
             ),
-            use_container_width=True
+            width="stretch"
         )
 
         st.info("Modèle retenu dans D03 : Naïf")
@@ -45,7 +46,7 @@ def show_model_lab(reports):
             columns={diag.columns[0]: "Lag"}
         )
 
-        st.dataframe(diag, use_container_width=True)
+        st.dataframe(diag, width="stretch")
 
         fig = px.bar(
             diag, x="Lag", y="lb_pvalue",
@@ -59,7 +60,7 @@ def show_model_lab(reports):
             annotation_text="Seuil 5 %"
         )
 
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
     with tab2:
 
@@ -69,7 +70,7 @@ def show_model_lab(reports):
             reports / "D05_test_final_regression.csv"
         )
 
-        st.dataframe(reg, use_container_width=True)
+        st.dataframe(reg, width="stretch")
 
         st.plotly_chart(
             px.bar(
@@ -77,7 +78,7 @@ def show_model_lab(reports):
                 barmode="group",
                 title="Ridge vs Baseline zéro"
             ),
-            use_container_width=True
+            width="stretch"
         )
 
         st.warning(
@@ -94,7 +95,7 @@ def show_model_lab(reports):
         metrics = ["Accuracy", "Balanced_Accuracy", "F1"]
         clf[metrics] = clf[metrics] * 100
 
-        st.dataframe(clf.round(2), use_container_width=True)
+        st.dataframe(clf.round(2), width="stretch")
 
         st.plotly_chart(
             px.bar(
@@ -103,7 +104,7 @@ def show_model_lab(reports):
                 title="Comparaison des performances",
                 labels={"value": "Score (%)"}
             ),
-            use_container_width=True
+            width="stretch"
         )
 
         st.caption(
@@ -147,7 +148,7 @@ def show_model_lab(reports):
                     y=["rendement_reel", prediction],
                     title="Rendements réels et prévus (%)"
                 ),
-                use_container_width=True
+                width="stretch"
             )
 
             st.plotly_chart(
@@ -155,7 +156,7 @@ def show_model_lab(reports):
                     pred, x="Date", y="residu",
                     title="Evolution des résidus (%)"
                 ),
-                use_container_width=True
+                width="stretch"
             )
 
             st.plotly_chart(
@@ -163,7 +164,7 @@ def show_model_lab(reports):
                     pred, x="residu", nbins=50,
                     title="Distribution des résidus"
                 ),
-                use_container_width=True
+                width="stretch"
             )
 
         else:
@@ -181,7 +182,7 @@ def show_model_lab(reports):
                 line_color="orange"
             )
 
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, width="stretch")
 
             st.plotly_chart(
                 px.scatter(
@@ -189,10 +190,10 @@ def show_model_lab(reports):
                     y=["direction_reelle", prediction],
                     title="Direction réelle et prédite"
                 ),
-                use_container_width=True
+                width="stretch"
             )
 
-        st.dataframe(pred, use_container_width=True)
+        st.dataframe(pred, width="stretch")
 
         st.download_button(
             "Exporter les prévisions CSV",
@@ -201,3 +202,11 @@ def show_model_lab(reports):
             mime="text/csv"
         )
 
+
+
+    with tab4:
+        from dashboard.model_experiments import (
+            show_model_experiments
+        )
+
+        show_model_experiments(reports)

@@ -50,11 +50,12 @@ def show_risk_management(reports):
         int(df[exception].sum())
     )
 
-    tab1, tab2, tab3, tab4 = st.tabs([
+    tab1, tab2, tab3, tab4, tab5 = st.tabs([
         "Modèles GARCH",
         "VaR et ES",
         "Validation du risque",
-        "Contraintes du portefeuille"
+        "Contraintes du portefeuille",
+        "Comparaison GARCH et Deep Learning"
     ])
 
     with tab1:
@@ -65,7 +66,7 @@ def show_risk_management(reports):
             reports / "D04_validation_GARCH_GJR.csv"
         )
 
-        st.dataframe(comparaison, use_container_width=True)
+        st.dataframe(comparaison, width="stretch")
 
         st.plotly_chart(
             px.bar(
@@ -74,7 +75,7 @@ def show_risk_management(reports):
                 y="QLIKE",
                 title="Comparaison QLIKE sur validation"
             ),
-            use_container_width=True
+            width="stretch"
         )
 
         st.success(
@@ -94,7 +95,7 @@ def show_risk_management(reports):
                     "volatilite_prevue_pct": "Volatilité (%)"
                 }
             ),
-            use_container_width=True
+            width="stretch"
         )
 
         historique = pd.read_csv(
@@ -116,7 +117,7 @@ def show_risk_management(reports):
                     y="volatilite_garch_pct",
                     title="Historique de la volatilité"
                 ),
-                use_container_width=True
+                width="stretch"
             )
 
     with tab2:
@@ -161,13 +162,13 @@ def show_risk_management(reports):
             yaxis_title="Rendement (%)"
         )
 
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
         st.markdown("### Séances avec dépassement de la VaR")
 
         st.dataframe(
             depassements[["Date", "rendement", var, es]],
-            use_container_width=True
+            width="stretch"
         )
 
         st.caption(
@@ -184,7 +185,7 @@ def show_risk_management(reports):
             reports / "D04_resultats_test_final.csv"
         )
 
-        st.dataframe(resultats, use_container_width=True)
+        st.dataframe(resultats, width="stretch")
 
         taux = resultats.copy()
 
@@ -204,7 +205,7 @@ def show_risk_management(reports):
                 title="Exceptions observées et attendues",
                 labels={"value": "Taux (%)"}
             ),
-            use_container_width=True
+            width="stretch"
         )
 
         st.markdown("### Test de Christoffersen")
@@ -213,7 +214,7 @@ def show_risk_management(reports):
             reports / "D04_backtesting_final_complet.csv"
         )
 
-        st.dataframe(complet, use_container_width=True)
+        st.dataframe(complet, width="stretch")
 
         st.success(
             "Les tests de Kupiec et Christoffersen "
@@ -230,7 +231,7 @@ def show_risk_management(reports):
                 "ES_moyen_exceptions_pct",
                 "ecart_perte_ES_pct"
             ]],
-            use_container_width=True
+            width="stretch"
         )
 
         st.warning(
@@ -288,7 +289,7 @@ def show_risk_management(reports):
             annotation_text=f"Limite : {seuil}%"
         )
 
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
         bloquees = int((df["VaR_95_pct"] > seuil).sum())
 
@@ -326,7 +327,7 @@ def show_risk_management(reports):
                 y="exposition_pct",
                 title="Exposition du portefeuille (%)"
             ),
-            use_container_width=True
+            width="stretch"
         )
 
     st.download_button(
@@ -336,3 +337,8 @@ def show_risk_management(reports):
         mime="text/csv"
     )
 
+
+
+    with tab5:
+        from dashboard.advanced_experiments import show_advanced_risk
+        show_advanced_risk(reports)

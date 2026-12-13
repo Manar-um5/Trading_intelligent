@@ -13,7 +13,7 @@ if str(ROOT / "src") not in sys.path:
 from backtest_d06 import backtest, config
 
 
-def show_paper_trading(reports):
+def show_legacy_paper_trading(reports):
 
     st.subheader("Simulation de trading virtuel")
 
@@ -68,17 +68,17 @@ def show_paper_trading(reports):
 
     c1, c2, c3 = st.columns(3)
 
-    if c1.button("Seance suivante", use_container_width=True):
+    if c1.button("Seance suivante", width="stretch"):
         st.session_state.paper_step = min(
             st.session_state.paper_step + 1, len(df)
         )
 
-    if c2.button("Avancer de 5 seances", use_container_width=True):
+    if c2.button("Avancer de 5 seances", width="stretch"):
         st.session_state.paper_step = min(
             st.session_state.paper_step + 5, len(df)
         )
 
-    if c3.button("Reinitialiser", use_container_width=True):
+    if c3.button("Reinitialiser", width="stretch"):
         st.session_state.paper_step = 0
 
     n = st.session_state.paper_step
@@ -204,14 +204,14 @@ def show_paper_trading(reports):
             annotation_text="Capital initial"
         )
 
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, width="stretch")
 
     with tab2:
 
         if trades.empty:
             st.info("Aucun ordre fictif pour le moment.")
         else:
-            st.dataframe(trades, use_container_width=True)
+            st.dataframe(trades, width="stretch")
 
         st.download_button(
             "Exporter les ordres fictifs",
@@ -233,7 +233,7 @@ def show_paper_trading(reports):
             validate="one_to_one"
         )
 
-        st.dataframe(journal, use_container_width=True)
+        st.dataframe(journal, width="stretch")
 
         st.download_button(
             "Exporter le journal des seances",
@@ -249,3 +249,25 @@ def show_paper_trading(reports):
         "Moteur D06 reutilise sans modification. "
         "Prix ajustes et quantites fractionnaires."
     )
+
+
+def show_paper_trading(reports):
+
+    mode = st.radio(
+        "Mode de simulation",
+        [
+            "Strategie S5 - MLP + GRU",
+            "Strategie historique - Ridge + Logistic"
+        ],
+        key="paper_mode"
+    )
+
+    if mode == "Strategie S5 - MLP + GRU":
+
+        from dashboard.paper_hybrid import show_paper_hybrid
+
+        show_paper_hybrid(reports)
+
+    else:
+
+        show_legacy_paper_trading(reports)

@@ -20,9 +20,10 @@ from sklearn.metrics import (
     f1_score
 )
 from statsmodels.tsa.arima.model import ARIMA
+from prophet import Prophet
 
 ROOT = Path(__file__).resolve().parent.parent
-DATA = ROOT / "data/processed"
+DATA = ROOT / "data/processed/experiments/train_2018"
 
 nom = sys.argv[1]
 
@@ -31,17 +32,7 @@ val = pd.read_csv(DATA / "D05_EEM_validation.csv")
 
 assert train["date_cible"].max() < val["date_cible"].min()
 
-variables = [
-    "rendement",
-    "rendement_lag_1",
-    "rendement_lag_2",
-    "rendement_lag_3",
-    "rendement_lag_5",
-    "volatilite_5j",
-    "volatilite_20j",
-    "moyenne_5j",
-    "moyenne_20j"
-]
+variables = ['rendement_EEM', 'EEM_lag_1', 'EEM_lag_2', 'EEM_lag_3', 'EEM_lag_5', 'volatilite_5j', 'volatilite_20j', 'moyenne_5j', 'moyenne_20j']
 
 X_train = train[variables]
 X_val = val[variables]
@@ -70,9 +61,8 @@ modeles = {
             hidden_layer_sizes=(32, 16),
             alpha=0.01,
             max_iter=1000,
-            early_stopping=True,
-            validation_fraction=0.15,
-            n_iter_no_change=20,
+            early_stopping=False,
+                n_iter_no_change=20,
             random_state=42
         )
     )
@@ -84,13 +74,48 @@ predictions = pd.DataFrame({
     "Date": val["date_cible"]
 })
 
-if nom in ["Naif", "ARIMA", "Ridge"]:
+if nom in ["Naif", "ARIMA", "Ridge", "Prophet"]:
 
     y_train = train["cible_rendement"]
     y_val = val["cible_rendement"]
 
     if nom == "Naif":
         pred = np.full(len(val), y_train.mean())
+
+    elif nom == "Prophet":
+
+        features = ["moyenne_5j", "moyenne_20j"]
+
+        prophet_train = pd.DataFrame({
+            "ds": pd.to_datetime(train["date_cible"]),
+            "y": y_train
+        })
+
+        prophet_val = pd.DataFrame({
+            "ds": pd.to_datetime(val["date_cible"])
+        })
+
+        modele = Prophet(
+            growth="flat",
+            weekly_seasonality=True,
+            yearly_seasonality=False,
+            daily_seasonality=False
+        )
+
+        for feature in features:
+
+            modele.add_regressor(
+                feature, prior_scale=0.1
+            )
+
+            prophet_train[feature] = train[feature]
+            prophet_val[feature] = val[feature]
+
+        modele.fit(prophet_train)
+
+        pred = modele.predict(
+            prophet_val
+        )["yhat"].to_numpy()
 
     elif nom == "ARIMA":
 
@@ -150,6 +175,7 @@ else:
         modele.predict_proba(X_val)[:, 1]
     )
 
+metrics["historique"] = 2018
 metrics["modele"] = nom
 metrics["temps_secondes"] = time.perf_counter() - debut
 metrics["train"] = len(train)

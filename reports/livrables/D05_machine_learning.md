@@ -61,6 +61,12 @@ Une moyenne mobile de cinq rendements (+1, −2, +3, +1, +2) vaut 1 %. Une volat
 
 F4 améliore le RMSE de Zero de (2.163326 − 2.147297)/2.163326 × 100 ≈ **0,74 %**. SPY peut apporter une information utile, mais le gain est modeste. Toutes les variables ne constituent pas le meilleur groupe Ridge. Ce classement ne garantit pas le même résultat pour les autres modèles.
 
+### À retenir — Feature Selection
+
+Nous avons regroupé les 15 variables explicatives en 8 groupes et testé 30 configurations avec Ridge afin d'identifier les variables les plus pertinentes.
+
+La combinaison EEM + SPY obtient le meilleur RMSE en validation sur l'historique 2018. Ajouter davantage de variables n'améliore donc pas nécessairement les performances.
+
 ## 4. Les modèles : comment fonctionnent-ils ?
 
 ### Ridge — régression
@@ -176,6 +182,10 @@ MLP est le meilleur candidat ML en validation avec seulement cinq variables EEM.
 
 Aucun modèle ML ne dépasse Zero en RMSE. Le MLP sélectionné en validation ne généralise donc pas mieux selon ce critère. On ne change pas la sélection après observation du test.
 
+### À retenir — Régression
+
+Après avoir comparé 60 configurations, le MLP obtient le meilleur RMSE parmi les modèles ML en validation avec seulement les cinq variables EEM. Cependant, sur le test final, la Baseline Zero reste plus performante.
+
 ## 8. Résultats de classification
 
 57 configurations, baselines incluses. Critère principal : Brier Score ; secondaire : ROC-AUC.
@@ -203,6 +213,12 @@ MLP est retenu selon le Brier Score, même si Random Forest obtient une meilleur
 ![Classification en test](../final/figures/D05_03_classification_test.png)
 
 Aucun classificateur ne dépasse la baseline en Brier Score. Random Forest a une meilleure Accuracy, mais ce n'est pas le critère principal. Les six configurations finales ML retiennent un historique depuis 2018.
+
+### À retenir — Classification
+
+Après avoir comparé 57 configurations, le MLP utilisant les 15 variables obtient le meilleur Brier Score en validation. Toutefois, sur le test final, aucun classificateur ne dépasse la baseline selon ce critère.
+
+**Conclusion commune :** la complexité des modèles et l'augmentation du nombre de variables ne garantissent pas une meilleure généralisation sur de nouvelles données.
 
 ## 9. Audit temporel : éviter la fuite de données
 

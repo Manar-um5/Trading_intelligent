@@ -1,335 +1,240 @@
-# D04 - Prevision de volatilite et gestion des risques
+# D04 — Prévision de volatilité et gestion des risques
 
 ## 1. Objectif
 
-Comparer les modeles econometriques et Deep Learning
-pour la prevision de volatilite de l'ETF EEM.
+Comparer les modèles économétriques et Deep Learning pour prévoir la volatilité de EEM, puis mesurer le risque de perte. Étudier en particulier l'asymétrie des chocs, question centrale du sujet B08.
 
-## 2. Modeles et experiences
+> **Explication simple :** D03 prévoit le rendement de demain. D04 estime l'ampleur des fluctuations possibles, indépendamment de leur direction. Une prévision positive ne signifie pas que le risque est faible.
 
-- ARCH(1)
-- GARCH(1,1)
-- GJR-GARCH(1,1,1)
-- LSTM
-- GRU
+## 2. Modèles et protocole expérimental
 
-Trois historiques : 2018, 2022 et 2024.
-Nombre total de configurations : 15.
+| Modèle | Principe |
+|---|---|
+| ARCH(1) | Utilise le choc précédent pour estimer la variance. |
+| GARCH(1,1) | Utilise le choc précédent et la variance précédente. |
+| GJR-GARCH(1,1,1) | Distingue les effets des chocs positifs et négatifs. |
+| LSTM | Réseau récurrent avec mémoire et trois portes. |
+| GRU | Réseau récurrent avec deux portes principales. |
 
-## 3. Methodologie
+Trois historiques (2018, 2022, 2024), soit 15 configurations. Séparation chronologique Train / Validation / Test, validation de 63 séances et test de 64 séances. Prévision glissante à un jour, normalisation ajustée sur l'entraînement uniquement, sélection selon QLIKE et réentraînement final sur Train + Validation.
 
-- Separation temporelle Train / Validation / Test.
-- Normalisation ajustee uniquement sur les donnees
-  d'entrainement.
-- Prevision glissante a un jour.
-- Lookback de 20 seances pour LSTM et GRU.
-- Selection des configurations selon QLIKE.
-- Reentrainement final sur Train + Validation.
+> **Explication simple :** nous comparons les modèles sur les mêmes périodes pour déterminer lequel estime le mieux le risque. Les réseaux utilisent les 20 derniers rendements pour prévoir la variance de la séance suivante.
 
-## 4. Resultats sur la validation
+## 3. Fondements mathématiques des modèles économétriques
 
-| Modele | Historique | QLIKE |
-|---|---|---:|
-| GRU | 2018 | 2.773351 |
+Variance conditionnelle :
+
+$$\epsilon_t=\sigma_t z_t,\qquad h_t=\sigma_t^2$$
+
+La volatilité est l'écart-type conditionnel, soit la racine carrée de la variance.
+
+### ARCH
+
+$$h_t=\omega+\sum_{i=1}^{q}\alpha_i\epsilon_{t-i}^2$$
+
+### GARCH
+
+$$h_t=\omega+\alpha\epsilon_{t-1}^2+\beta h_{t-1}$$
+
+### GJR-GARCH
+
+$$h_t=\omega+\alpha\epsilon_{t-1}^2+\gamma I(\epsilon_{t-1}<0)\epsilon_{t-1}^2+\beta h_{t-1}$$
+
+| Paramètre | Explication |
+|---|---|
+| ω | Niveau de base de la variance |
+| α | Réaction au choc précédent |
+| β | Persistance de la variance |
+| γ | Effet supplémentaire d'un choc négatif |
+
+> **Exemple simple :** deux chocs de même amplitude, +5 et −5, ont le même effet dans GARCH car leur carré est identique. Dans GJR-GARCH, le choc négatif reçoit un poids α + γ, contre α pour le choc positif. Si γ est positif, le choc négatif augmente davantage la variance prévue.
+
+## 4. Deep Learning : LSTM et GRU
+
+![Architecture LSTM et GRU](../final/figures/D04_architecture_lstm_gru.png)
+
+```mermaid
+flowchart TD
+ A[20 rendements EEM normalisés] --> B[LSTM ou GRU]
+ B --> C[Dernier état récurrent]
+ C --> D[Couche linéaire]
+ D --> E[Softplus]
+ E --> F[Variance prévue pour la prochaine séance]
+```
+
+LSTM possède trois portes : oubli, entrée et sortie, et une mémoire interne. GRU possède deux portes : réinitialisation et mise à jour.
+
+### Équations LSTM
+
+$$f_t=\operatorname{sigmoid}(W_fx_t+U_fh_{t-1}+b_f)$$
+$$i_t=\operatorname{sigmoid}(W_ix_t+U_ih_{t-1}+b_i)$$
+$$o_t=\operatorname{sigmoid}(W_ox_t+U_oh_{t-1}+b_o)$$
+$$g_t=\tanh(W_gx_t+U_gh_{t-1}+b_g)$$
+$$C_t=f_t\odot C_{t-1}+i_t\odot g_t$$
+$$h_t=o_t\odot\tanh(C_t)$$
+
+### Équations GRU (convention PyTorch)
+
+$$r_t=\operatorname{sigmoid}(W_rx_t+b_r+U_rh_{t-1}+c_r)$$
+$$z_t=\operatorname{sigmoid}(W_zx_t+b_z+U_zh_{t-1}+c_z)$$
+$$n_t=\tanh(W_nx_t+b_n+r_t\odot(U_nh_{t-1}+c_n))$$
+$$h_t=(1-z_t)\odot n_t+z_t\odot h_{t-1}$$
+
+Dans ces équations, h désigne l'état caché du réseau, et non la variance conditionnelle des modèles économétriques.
+
+### Hyperparamètres
+
+| Paramètre | LSTM et GRU |
+|---|---|
+| Lookback | 20 |
+| Input size | 1 |
+| Hidden size | 32 |
+| Couches récurrentes | 1 |
+| Epochs | 50 |
+| Batch size | 32 |
+| Learning rate | 0.001 |
+| Optimiseur | Adam |
+| Loss | QLIKE |
+| Activation | Softplus |
+| Seed | 42 |
+
+Gradient clipping utilisé. Pas d'Early Stopping.
+
+### Construction des séquences
+
+$$x_t=\frac{r_t-\overline r_{train}}{s_{train}}$$
+$$y_{t+1}=r_{t+1}^2$$
+$$\widehat h_{t+1}=\operatorname{Softplus}(Wh+b)+10^{-6}$$
+$$\operatorname{Softplus}(x)=\ln(1+e^x)$$
+
+La cible est le rendement suivant au carré, proxy de variance réalisée. Softplus et la constante positive assurent une sortie positive. Le GRU final est réentraîné depuis 2018 sur Train + Validation, sans utiliser le test pour la normalisation.
+
+> **Explication simple :** le réseau reçoit une fenêtre de 20 séances, apprend les relations temporelles et produit une estimation positive de la variance de demain. Il ne prévoit pas directement une hausse ou une baisse.
+
+## 5. Métriques et résultats
+
+$$QLIKE=\frac1n\sum_t\left(\ln(\widehat h_t)+\frac{r_t^2}{\widehat h_t}\right)$$
+
+QLIKE est une fonction de perte adaptée à l'évaluation de la variance. RMSE et MAE complètent la comparaison. Plus ces scores sont faibles, mieux c'est.
+
+### Validation
+
+| Modèle | Historique | QLIKE |
+|---|---:|---:|
+| **GRU** | 2018 | **2.773351** |
 | GARCH | 2022 | 2.813678 |
 | GJR-GARCH | 2022 | 2.955517 |
 | LSTM | 2018 | 3.004956 |
 | ARCH | 2018 | 3.638681 |
 
-## 5. Resultats sur le test final
+![QLIKE validation](../final/figures/D04_01_qlike_validation.png)
 
-| Modele | QLIKE | RMSE | MAE |
+### Test final
+
+| Modèle | QLIKE | RMSE | MAE |
 |---|---:|---:|---:|
-| GARCH 2022 | 1.622089 | 2.415627 | 1.880875 |
-| GRU 2018 | 1.702346 | 2.437984 | 1.784932 |
+| GARCH 2022 | **1.622089** | **2.415627** | 1.880875 |
+| GRU 2018 | 1.702346 | 2.437984 | **1.784932** |
 
-GRU obtient le meilleur QLIKE en validation.
-GARCH obtient le meilleur QLIKE et RMSE sur le test.
-GRU obtient le meilleur MAE sur le test.
+![Volatilité test](../final/figures/D04_02_volatilite_test.png)
 
-## 6. Gestion des risques
+> **Interprétation :** GRU est sélectionné selon le QLIKE de validation. GARCH obtient un meilleur QLIKE et RMSE en test, GRU un meilleur MAE. Le Deep Learning ne surpasse donc pas systématiquement les modèles économétriques. La sélection initiale est conservée pour ne pas optimiser sur le test.
 
-Calcul de la VaR et de l'Expected Shortfall
-aux niveaux de confiance de 95 % et 99 %.
+## 6. Gestion des risques : VaR et Expected Shortfall
 
-Backtesting :
-- Test de Kupiec.
-- Test de Christoffersen.
-- Test de couverture conditionnelle.
+$$VaR_{c,t}=-\mu_t-\sigma_t q_{1-c}$$
+$$ES_{c,t}=-\mu_t-\sigma_t E[Z\mid Z<q_{1-c}]$$
 
-A 95 %, GRU presente 5 exceptions et GARCH 6.
-A 99 %, aucune exception pour les deux modeles.
+Innovations de Student standardisées à variance unitaire pour les calculs de risque.
 
-Les tests disponibles ne rejettent pas les modeles
-au seuil de significativite de 5 %.
+> **Exemple fictif :** une VaR 95 % de 2 % signifie que le modèle estime à 5 % la probabilité d'une perte supérieure à 2 % sur une séance. Un ES 95 % de 3 % signifie que la perte moyenne estimée dans cette queue de distribution est de 3 %. La VaR n'est pas une perte maximale garantie.
 
-## 7. Limites
+Une exception se produit lorsque :
 
-- Validation limitee a 63 observations.
-- Test final limite a 64 observations.
-- Faible puissance statistique du backtesting a 99 %.
-- Evaluation descriptive de l'Expected Shortfall.
-- Calibration GRU issue du modele initial.
-- Absence d'Early Stopping.
-- Verification chronologique des CSV a confirmer.
+$$r_t<-VaR_{c,t}$$
 
-## 8. Conclusion
+| Test | Objectif |
+|---|---|
+| Kupiec | Vérifier la fréquence des exceptions |
+| Christoffersen (indépendance) | Vérifier si les exceptions se regroupent |
+| Couverture conditionnelle | Vérifier conjointement fréquence et indépendance |
 
-Le Deep Learning ne surpasse pas systematiquement
-les modeles econometriques.
+À 95 %, GRU présente 5 exceptions et GARCH 6. À 99 %, aucune exception pour les deux. Les tests disponibles ne rejettent pas les modèles au seuil de 5 %, ce qui ne prouve pas leur validité.
 
-GRU est le meilleur candidat selon le QLIKE
-de validation, tandis que GARCH reste competitif
-sur le test final.
+![VaR 95 %](../final/figures/D04_03_VaR_95.png)
 
-Le test final ne doit pas servir a modifier
-retroactivement la selection du modele.
+![VaR 99 %](../final/figures/D04_03_VaR_99.png)
 
-## 9. Etude complementaire B08 : asymetrie des chocs
+## 7. Étude centrale B08 : asymétrie des chocs
 
-### Significativite statistique
+### Significativité statistique
 
-Sur l'echantillon initial de 1258 observations :
+Hypothèses : H0 : γ = 0 ; H1 : γ ≠ 0.
 
-- Gamma GJR-GARCH : 0.142806.
-- P-value robuste : 0.000102.
-- Intervalle de confiance a 95 % : [0.070767 ; 0.214845].
-- AIC GARCH : 4166.495914.
-- AIC GJR-GARCH : 4151.400392.
-- BIC GARCH : 4192.182306.
-- BIC GJR-GARCH : 4182.224063.
-- Test LR asymptotique : 17.095521.
-- P-value LR : 0.00003555.
+Sur l'échantillon initial de 1258 observations :
 
-Le coefficient gamma positif et significatif indique
-une reaction asymetrique de la volatilite aux chocs.
+| Indicateur | Résultat |
+|---|---:|
+| Gamma | 0.142806 |
+| P-value robuste | 0.000102 |
+| IC 95 % | [0.070767 ; 0.214845] |
+| Test LR asymptotique | 17.095521 |
+| P-value LR | 0.00003555 |
 
-Le coefficient associe aux chocs negatifs est environ
-5.69 fois celui des chocs positifs, en estimation
-ponctuelle. Ce ratio ne dispose pas d'un intervalle
-de confiance et alpha seul n'est pas significatif.
+| Critère | GARCH | GJR-GARCH |
+|---|---:|---:|
+| AIC | 4166.495914 | 4151.400392 |
+| BIC | 4192.182306 | 4182.224063 |
+
+> **Interprétation :** la p-value est inférieure à 0.05, donc H0 est rejetée au seuil de 5 %. Gamma est positif : les chocs négatifs ont un effet supplémentaire sur la variance. AIC et BIC plus faibles favorisent GJR-GARCH sur cet échantillon d'estimation.
+
+Le coefficient des chocs négatifs est environ 5.69 fois celui des chocs positifs en estimation ponctuelle. Ce ratio ne possède pas d'intervalle de confiance et alpha seul n'est pas significatif. Il ne signifie pas que la volatilité totale est multipliée par 5.69.
 
 ### Comparaison sur un historique commun
 
-Les deux modeles sont estimes sur un historique
-debutant en janvier 2022 et se terminant le 31/07/2026.
+Estimation de janvier 2022 au 31 juillet 2026. Test du 3 août au 30 octobre 2026 (64 observations).
 
-Test : 03/08/2026 au 30/10/2026, 64 observations.
-
-| Modele | QLIKE | RMSE | MAE |
+| Modèle | QLIKE | RMSE | MAE |
 |---|---:|---:|---:|
-| GARCH | 1.622089 | 2.415627 | 1.880875 |
-| GJR-GARCH | 1.616883 | 2.406100 | 1.899823 |
+| GARCH | 1.622089 | 2.415627 | **1.880875** |
+| GJR-GARCH | **1.616883** | **2.406100** | 1.899823 |
 
-Gamma GJR-GARCH : 0.102352.
-P-value robuste : 0.003627.
-
-Le GJR-GARCH ameliore legerement le QLIKE
-(environ 0.32 %) et le RMSE, mais pas le MAE.
-La significativite de ces gains predictifs
-n'est pas demontree.
+Gamma = 0.102352 ; p-value robuste = 0.003627. Le gain relatif de QLIKE est d'environ 0.32 %. La significativité des gains prédictifs n'est pas démontrée.
 
 ### Impact sur la VaR et l'ES
 
-| Modele | VaR 95 % moyenne | ES 95 % moyenne | Exceptions |
+| Modèle | VaR 95 % moyenne | ES 95 % moyenne | Exceptions |
 |---|---:|---:|---:|
 | GARCH | 2.149749 | 2.989713 | 6 |
 | GJR-GARCH | 2.215489 | 3.053544 | 6 |
 
-Les deux modeles obtiennent les memes resultats
-de couverture a 95 % :
+![Comparaison asymétrie](../final/figures/D04_04_asymetrie_risque.png)
 
-- Kupiec : p-value = 0.149801.
-- Christoffersen : p-value = 0.306641.
-- Couverture conditionnelle : p-value = 0.210203.
+Les deux modèles ont les mêmes résultats de couverture à 95 % : Kupiec p = 0.149801 ; Christoffersen p = 0.306641 ; couverture conditionnelle p = 0.210203. À 99 %, aucune exception ; le test d'indépendance n'est pas calculable en l'absence de transitions suffisantes.
 
-A 99 %, aucune exception n'est observee.
-Le test d'independance n'est pas calculable
-en l'absence de transitions suffisantes.
+> **Conclusion B08 :** l'asymétrie est statistiquement significative dans les échantillons d'estimation examinés. Elle augmente les estimations moyennes de risque dans cette expérience, mais n'améliore pas la couverture observée. Sa supériorité prédictive n'est pas démontrée.
 
-L'asymetrie augmente les estimations moyennes
-de risque sans amelioration observee de la couverture.
+## 8. Limites
 
-### Conclusion scientifique B08
+- Validation et test limités à 63 et 64 observations.
+- Faible puissance statistique du backtesting à 99 %.
+- ES évalué descriptivement, sans validation statistique formelle.
+- Calibration GRU issue du modèle initial.
+- Absence d'Early Stopping.
+- Vérification chronologique des CSV à confirmer.
+- Échantillons d'estimation qui se recouvrent ; test déjà consulté. Conclusions exploratoires.
 
-L'asymetrie est statistiquement significative
-dans les echantillons d'estimation examines.
-Son integration modifie les estimations de risque,
-mais sa superiorite predictive n'est pas demontree.
+## 9. Reproductibilité
 
-Les echantillons d'estimation se recouvrent.
-Le test de 64 observations a deja ete consulte.
-Les conclusions restent exploratoires.
+```bash
+python src/gjr_garch_d04.py
+python src/asymmetry_experiment_d04.py
+```
 
-L'ES fait l'objet d'une evaluation descriptive,
-et non d'une validation statistique formelle.
+Rapports : `reports/experiments/D04/D04_B08_*.csv`.
 
-### Reproductibilite
+Sources : [deep_volatility_d04.py](../../src/deep_volatility_d04.py), [final_gru_d04.py](../../src/final_gru_d04.py).
 
-    python src/gjr_garch_d04.py
-    python src/asymmetry_experiment_d04.py
+## 10. Conclusion pour la soutenance
 
-Les nouveaux rapports sont disponibles dans
-reports/experiments/D04/D04_B08_*.csv.
-
-## Fondements mathematiques du risque
-
-Variance conditionnelle :
-
-    epsilon(t) = sigma(t) * z(t)
-    h(t) = sigma(t)^2
-
-ARCH(q) :
-
-    h(t) = omega + somme(alpha(i) * epsilon(t-i)^2)
-
-GARCH(1,1) :
-
-    h(t) = omega + alpha * epsilon(t-1)^2
-           + beta * h(t-1)
-
-GJR-GARCH(1,1) :
-
-    h(t) = omega + alpha * epsilon(t-1)^2
-           + gamma * I(epsilon(t-1) < 0)
-           * epsilon(t-1)^2 + beta * h(t-1)
-
-Un choc positif est pondere par alpha.
-Un choc negatif est pondere par alpha + gamma.
-
-Hypotheses statistiques :
-
-    H0 : gamma = 0
-    H1 : gamma != 0
-
-La p-value robuste initiale de 0.000102 permet
-de rejeter H0 au seuil de 5 %.
-
-Value at Risk au niveau de confiance c :
-
-    VaR(c,t) = -mu(t) - sigma(t) * q(1-c)
-
-Expected Shortfall :
-
-    ES(c,t) = -mu(t) - sigma(t) * E[Z | Z < q(1-c)]
-
-Les innovations suivent une distribution de Student
-standardisee a variance unitaire pour les calculs de risque.
-
-Fonction de perte QLIKE utilisee :
-
-    QLIKE = moyenne(ln(h(t)) + r(t)^2 / h(t))
-
-Exception VaR :
-
-    r(t) < -VaR(c,t)
-
-Kupiec teste la couverture inconditionnelle.
-Christoffersen teste notamment l'independance
-des exceptions.
-
-La significativite de gamma ne garantit pas
-une meilleure performance hors echantillon.
-
-## Fondements mathematiques du Deep Learning
-
-### LSTM (Long Short-Term Memory)
-
-Le LSTM utilise une memoire interne et trois portes
-pour controler la conservation des informations temporelles.
-
-    f(t) = sigmoid(Wf*x(t) + Uf*h(t-1) + bf)
-    i(t) = sigmoid(Wi*x(t) + Ui*h(t-1) + bi)
-    o(t) = sigmoid(Wo*x(t) + Uo*h(t-1) + bo)
-    g(t) = tanh(Wg*x(t) + Ug*h(t-1) + bg)
-    C(t) = f(t)*C(t-1) + i(t)*g(t)
-    h(t) = o(t)*tanh(C(t))
-
-Les portes f, i et o correspondent respectivement
-a l'oubli, a l'entree et a la sortie.
-
-### GRU (Gated Recurrent Unit)
-
-Le GRU utilise deux portes principales : une porte
-de reinitialisation et une porte de mise a jour.
-
-    r(t) = sigmoid(Wr*x(t) + br + Ur*h(t-1) + cr)
-    z(t) = sigmoid(Wz*x(t) + bz + Uz*h(t-1) + cz)
-    n(t) = tanh(Wn*x(t) + bn + r(t)*(Un*h(t-1) + cn))
-    h(t) = (1-z(t))*n(t) + z(t)*h(t-1)
-
-Cette formulation correspond a la convention PyTorch.
-
-### Architecture implementee
-
-- Fenetre temporelle de 20 seances.
-- Couche recurrente LSTM ou GRU.
-- Couche lineaire de sortie.
-- Activation Softplus.
-- Optimiseur Adam.
-- Fonction de perte QLIKE.
-- Gradient clipping.
-
-La fonction Softplus garantit une estimation
-strictement positive de la variance en arithmetique exacte.
-
-    Softplus(x) = ln(1 + exp(x))
-
-Les modeles apprennent les dependances temporelles
-des rendements afin d'estimer la variance conditionnelle.
-
-### Interpretation comparative
-
-Le GRU obtient le meilleur QLIKE en validation,
-avec un score de 2.773351, contre 3.004956 pour LSTM.
-
-Cependant, les resultats hors echantillon ne demontrent
-pas une superiorite systematique du Deep Learning
-sur les modeles econometriques.
-
-
-## Hyperparametres des modeles Deep Learning
-
-| Hyperparametre | LSTM | GRU |
-|---|---|---|
-| Lookback | 20 | 20 |
-| Input size | 1 | 1 |
-| Hidden size | 32 | 32 |
-| Couches recurrentes | 1 | 1 |
-| Epochs | 50 | 50 |
-| Batch size | 32 | 32 |
-| Learning rate | 0.001 | 0.001 |
-| Optimiseur | Adam | Adam |
-| Loss | QLIKE | QLIKE |
-| Activation | Softplus | Softplus |
-| Seed | 42 | 42 |
-
-### Construction des sequences
-
-Chaque sequence contient les 20 derniers rendements
-EEM normalises.
-
-    x(t) = (r(t) - moyenne_train) / std_train
-
-La cible est le rendement journalier suivant au carre,
-utilise comme proxy de la variance realisee.
-
-    y(t+1) = r(t+1)^2
-
-La sortie du dernier etat recurrent est transformee
-par une couche lineaire et une activation Softplus.
-
-    variance_prevue = Softplus(W*h + b) + 0.000001
-
-La constante positive assure la stabilite numerique.
-
-Le GRU final est reentraine sur Train + Validation,
-avec un historique debutant en 2018.
-
-Les parametres de normalisation sont calcules
-sur cet historique, sans utiliser le test.
-
-Sources :
-- src/deep_volatility_d04.py
-- src/final_gru_d04.py
-
+> Nous avons comparé cinq familles de modèles de volatilité sur trois historiques. GRU obtient le meilleur QLIKE en validation, tandis que GARCH reste compétitif en test. L'étude spécifique B08 montre que les chocs négatifs ont un effet supplémentaire statistiquement significatif sur la variance. Toutefois, intégrer cette asymétrie ne garantit pas une meilleure prévision hors échantillon. Les estimations de risque obtenues serviront ensuite à la construction et à la comparaison des stratégies de trading.

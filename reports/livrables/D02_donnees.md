@@ -131,23 +131,27 @@ Les deux séries couvrent donc intégralement
 les séances prévues par le calendrier NYSE
 utilisé pour cette période.
 
+
 ## 6. Visualisations
 
-Trois graphiques ont été produits :
+### 6.1 Évolution des prix ajustés EEM et SPY
 
-1. Evolution des prix ajustés EEM et SPY.
-2. Rendements logarithmiques journaliers EEM.
-3. Comparaison des performances en base 100.
+Ce graphique présente l'évolution historique des prix ajustés des deux ETF.
 
-Fichiers :
+![Évolution des prix ajustés](../01_prix_ajustes.png)
 
-- 01_prix_ajustes.png
-- 02_rendements_eem.png
-- 03_comparaison_base100.png
+### 6.2 Rendements logarithmiques journaliers EEM
 
-Ces visualisations permettent d'examiner
-l'évolution des séries et les variations
-extrêmes des marchés.
+Ce graphique permet de visualiser les fluctuations quotidiennes et les chocs extrêmes.
+
+![Rendements journaliers EEM](../02_rendements_eem.png)
+
+### 6.3 Comparaison des performances en base 100
+
+Ce graphique permet de comparer les performances des deux ETF sur une même base initiale.
+
+![Comparaison base 100](../03_comparaison_base100.png)
+
 
 
 ## 7. Limites
